@@ -41,7 +41,19 @@ get(0) ->
   "verdict": "TRUE",
   "reason": "The source page clearly states that the Bitcoin whitepaper was published on 31 October 2008."
 }
+
+check("Bitcoin whitepaper was published in 2015", "https://en.wikipedia.org/wiki/Bitcoin")
+get(1) ->
+{
+  "id": 1,
+  "claim": "Bitcoin whitepaper was published in 2015",
+  "source": "https://en.wikipedia.org/wiki/Bitcoin",
+  "verdict": "FALSE",
+  "reason": "The source text explicitly states that the Bitcoin white paper was posted to a cryptography mailing list on 31 October 2008, not 2015."
+}
 ```
+
+Both transactions reached consensus with all validators agreeing on the verdict.
 
 ## Lessons learned
 
