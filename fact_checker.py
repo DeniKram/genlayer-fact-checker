@@ -8,22 +8,11 @@ Validators re-run the check themselves and agree only on the verdict,
 not on the reasoning text (which naturally differs between LLMs).
 """
 import json
-import re
 import typing
 from genlayer import *
 
 VERDICTS = ("TRUE", "FALSE", "UNVERIFIABLE")
 MAX_PAGE_CHARS = 12000  # trim the extracted text to keep the prompt small
-
-
-def html_to_text(html: str) -> str:
-    """Strip scripts, styles and tags so the LLM sees readable text, not markup."""
-    html = re.sub(r"(?is)<(script|style|noscript|svg|head)[^>]*>.*?</\1>", " ", html)
-    text = re.sub(r"(?s)<[^>]+>", " ", html)
-    text = re.sub(r"&nbsp;|&#160;", " ", text)
-    text = re.sub(r"&amp;", "&", text)
-    text = re.sub(r"\[\d+\]", "", text)  # wiki citation markers like [12]
-    return re.sub(r"\s+", " ", text).strip()
 
 
 class FactChecker(gl.Contract):
@@ -45,9 +34,8 @@ class FactChecker(gl.Contract):
             raise Exception("source must be an https URL")
 
         def judge() -> dict:
-            resp = gl.nondet.web.request(source_url, method="GET")
-            html = resp.body.decode("utf-8", errors="ignore")
-            page = html_to_text(html)[:MAX_PAGE_CHARS]
+            # GenVM's built-in renderer returns readable page text, no HTML parsing needed
+            page = gl.nondet.web.render(source_url, mode="text")[:MAX_PAGE_CHARS]
             prompt = f"""You are a strict fact-checker.
 CLAIM: {claim}
 

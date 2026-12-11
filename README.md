@@ -8,9 +8,8 @@ It fetches the page, asks an LLM whether the source supports the claim, and stor
 ```
 check(claim, source_url)
   └─ judge():                         # non-deterministic block
-       1. gl.nondet.web.request(url)  # fetch the source page
-       2. html_to_text()              # strip <head>, scripts, styles, tags
-       3. gl.nondet.exec_prompt(...)  # LLM -> {"verdict", "reason"}
+       1. gl.nondet.web.render(url, mode="text")  # fetch page as readable text
+       2. gl.nondet.exec_prompt(...)              # LLM -> {"verdict", "reason"}
   └─ gl.vm.run_nondet_unsafe(judge, validate)
 ```
 
@@ -59,7 +58,8 @@ Both transactions reached consensus with all validators agreeing on the verdict.
 
 The first version sent the first 6,000 characters of raw HTML to the LLM. On Wikipedia that
 is only `<head>`, CSS and scripts, so the model correctly answered `UNVERIFIABLE`.
-Extracting text before truncating fixed it.
+Extracting text before truncating fixed it: first with a regex-based HTML stripper,
+then (v2) with GenVM's built-in `gl.nondet.web.render(url, mode="text")`.
 
 ## Run it
 
